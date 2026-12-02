@@ -62,6 +62,19 @@ checks:
 ```
 > Equivalent CLI flag is `--ignore-paths`
 
+## Fail on objects that cannot be loaded
+
+By default, KubeLinter prints a warning for every object it fails to load (for example a manifest that
+is not valid YAML, or a field with the wrong type such as an unquoted boolean in an `env` value) and
+skips it, so `kube-linter lint` can still exit with code 0. To report these objects as
+`failed-to-load-object` lint errors and exit with a non-zero code, set `failOnInvalidResource` to `true`.
+
+```yaml
+failOnInvalidResource: true
+```
+
+> This replaces the deprecated `--fail-on-invalid-resource` CLI flag.
+
 
 > [!NOTE]
 >

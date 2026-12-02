@@ -33,6 +33,33 @@ func TestCommand_InvalidResources(t *testing.T) {
 	}
 }
 
+func TestCommand_FailOnInvalidResourceConfig(t *testing.T) {
+	const cfg = "--config=./testdata/fail-on-invalid-config.yaml"
+	tests := []struct {
+		name    string
+		cmd     *cobra.Command
+		failure bool
+	}{
+		{name: "InvalidYAMLWithConfig", cmd: createLintCommand("./testdata/invalid.yaml", cfg), failure: true},
+		{name: "UndecodableObjectWithConfig", cmd: createLintCommand("./testdata/invalid-env-value.yaml", cfg), failure: true},
+		{name: "NonexistentFileWithConfig", cmd: createLintCommand("./testdata/foo-bar.yaml", cfg), failure: true},
+		{name: "ValidPodWithConfig", cmd: createLintCommand("./testdata/valid-pod.yaml", cfg), failure: false},
+		// Without the option, objects that fail to load only produce a warning.
+		{name: "UndecodableObjectWithoutConfig", cmd: createLintCommand("./testdata/invalid-env-value.yaml"), failure: false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := tt.cmd.Execute()
+			if tt.failure && err == nil {
+				t.Errorf("expected lint to fail, got no error")
+			}
+			if !tt.failure && err != nil {
+				t.Errorf("expected lint to succeed, got: %v", err)
+			}
+		})
+	}
+}
+
 func createLintCommand(args ...string) *cobra.Command {
 	c := Command()
 	c.SilenceUsage = true
