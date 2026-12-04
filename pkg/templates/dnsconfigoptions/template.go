@@ -3,6 +3,7 @@ package dnsconfigoptions
 import (
 	"fmt"
 
+	"golang.stackrox.io/kube-linter/internal/stringutils"
 	"golang.stackrox.io/kube-linter/pkg/check"
 	"golang.stackrox.io/kube-linter/pkg/config"
 	"golang.stackrox.io/kube-linter/pkg/diagnostic"
@@ -37,7 +38,8 @@ func init() {
 				}
 
 				for _, option := range podTemplateSpec.Spec.DNSConfig.Options {
-					if option.Name == p.Key && *option.Value == p.Value {
+					// An option can be set without a value, in which case Value is nil.
+					if option.Name == p.Key && stringutils.PointerOrDefault(option.Value, "") == p.Value {
 						// Found
 						return nil
 					}
