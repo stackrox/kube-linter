@@ -73,6 +73,9 @@ skips it, so `kube-linter lint` can still exit with code 0. To report these obje
 failOnInvalidResource: true
 ```
 
+This also applies when no checks are enabled, so you can use the option on its own to verify that
+every object loads.
+
 > This replaces the deprecated `--fail-on-invalid-resource` CLI flag.
 
 
