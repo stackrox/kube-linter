@@ -79,6 +79,9 @@ func init() {
 					return nil
 				}
 				for _, obj := range lintCtx.Objects() {
+					if object.K8sObject.GetNamespace() != obj.K8sObject.GetNamespace() {
+						continue
+					}
 					_, hasPods := extract.PodTemplateSpec(obj.K8sObject)
 					if !hasPods {
 						continue
