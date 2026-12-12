@@ -98,7 +98,11 @@ func Command() *cobra.Command {
 			}
 			if len(enabledChecks) == 0 {
 				fmt.Fprintln(os.Stderr, "Warning: no checks enabled.")
-				return nil
+				// With failOnInvalidResource, objects that fail to load are lint errors in
+				// their own right, so they still have to be loaded and reported.
+				if !failOnInvalidResource {
+					return nil
+				}
 			}
 			ignorePaths, err := configresolver.GetIgnorePaths(&cfg)
 			if err != nil {
