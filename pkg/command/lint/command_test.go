@@ -33,6 +33,65 @@ func TestCommand_InvalidResources(t *testing.T) {
 	}
 }
 
+func TestCommand_FailOnInvalidResourceConfig(t *testing.T) {
+	const cfg = "--config=./testdata/fail-on-invalid-config.yaml"
+	tests := []struct {
+		name    string
+		cmd     *cobra.Command
+		failure bool
+	}{
+		{name: "InvalidYAMLWithConfig", cmd: createLintCommand("./testdata/invalid.yaml", cfg), failure: true},
+		{name: "UndecodableObjectWithConfig", cmd: createLintCommand("./testdata/invalid-env-value.yaml", cfg), failure: true},
+		{name: "NonexistentFileWithConfig", cmd: createLintCommand("./testdata/foo-bar.yaml", cfg), failure: true},
+		{name: "ValidPodWithConfig", cmd: createLintCommand("./testdata/valid-pod.yaml", cfg), failure: false},
+		// Without the option, objects that fail to load only produce a warning.
+		{name: "UndecodableObjectWithoutConfig", cmd: createLintCommand("./testdata/invalid-env-value.yaml"), failure: false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := tt.cmd.Execute()
+			if tt.failure && err == nil {
+				t.Errorf("expected lint to fail, got no error")
+			}
+			if !tt.failure && err != nil {
+				t.Errorf("expected lint to succeed, got: %v", err)
+			}
+		})
+	}
+}
+
+// TestCommand_FailOnInvalidResourceNoChecks verifies that objects that fail to load
+// are still reported when the config enables no checks.
+func TestCommand_FailOnInvalidResourceNoChecks(t *testing.T) {
+	const (
+		noChecksCfg       = "--config=./testdata/no-checks-config.yaml"
+		noChecksOptionCfg = "--config=./testdata/fail-on-invalid-no-checks-config.yaml"
+	)
+	tests := []struct {
+		name    string
+		cmd     *cobra.Command
+		failure bool
+	}{
+		{name: "InvalidYAMLWithConfig", cmd: createLintCommand("./testdata/invalid.yaml", noChecksOptionCfg), failure: true},
+		{name: "UndecodableObjectWithConfig", cmd: createLintCommand("./testdata/invalid-env-value.yaml", noChecksOptionCfg), failure: true},
+		{name: "ValidPodWithConfig", cmd: createLintCommand("./testdata/valid-pod.yaml", noChecksOptionCfg), failure: false},
+		{name: "UndecodableObjectWithFlag", cmd: createLintCommand("./testdata/invalid-env-value.yaml", noChecksCfg, "--fail-on-invalid-resource"), failure: true},
+		// Without the option, nothing is loaded when no checks are enabled.
+		{name: "UndecodableObjectWithoutConfig", cmd: createLintCommand("./testdata/invalid-env-value.yaml", noChecksCfg), failure: false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := tt.cmd.Execute()
+			if tt.failure && err == nil {
+				t.Errorf("expected lint to fail, got no error")
+			}
+			if !tt.failure && err != nil {
+				t.Errorf("expected lint to succeed, got: %v", err)
+			}
+		})
+	}
+}
+
 func createLintCommand(args ...string) *cobra.Command {
 	c := Command()
 	c.SilenceUsage = true

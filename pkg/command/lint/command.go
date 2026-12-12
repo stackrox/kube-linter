@@ -85,6 +85,10 @@ func Command() *cobra.Command {
 				return fmt.Errorf("failed to load config: %w", err)
 			}
 
+			// The deprecated --fail-on-invalid-resource flag and the failOnInvalidResource
+			// config option do the same thing.
+			failOnInvalidResource := errorOnInvalidResource || cfg.FailOnInvalidResource
+
 			if err := configresolver.LoadCustomChecksInto(&cfg, checkRegistry); err != nil {
 				return err
 			}
@@ -94,7 +98,11 @@ func Command() *cobra.Command {
 			}
 			if len(enabledChecks) == 0 {
 				fmt.Fprintln(os.Stderr, "Warning: no checks enabled.")
-				return nil
+				// With failOnInvalidResource, objects that fail to load are lint errors in
+				// their own right, so they still have to be loaded and reported.
+				if !failOnInvalidResource {
+					return nil
+				}
 			}
 			ignorePaths, err := configresolver.GetIgnorePaths(&cfg)
 			if err != nil {
@@ -126,7 +134,7 @@ func Command() *cobra.Command {
 				_, _ = fmt.Fprintf(os.Stderr, "Warning: failed to load object from %s: %v\n", invalidObj.Object.Metadata.FilePath, invalidObj.Diagnostic.Message)
 			}
 
-			var atLeastOneObjectFound = errorOnInvalidResource && len(invalidObjectsResult) > 0
+			var atLeastOneObjectFound = failOnInvalidResource && len(invalidObjectsResult) > 0
 			for _, lintCtx := range lintCtxs {
 				if len(lintCtx.Objects()) > 0 {
 					atLeastOneObjectFound = true
@@ -147,7 +155,7 @@ func Command() *cobra.Command {
 				return err
 			}
 
-			if errorOnInvalidResource {
+			if failOnInvalidResource {
 				result.Reports = append(result.Reports, invalidObjectsResult...)
 			}
 
