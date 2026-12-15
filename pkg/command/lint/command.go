@@ -155,8 +155,11 @@ func Command() *cobra.Command {
 				return err
 			}
 
-			if failOnInvalidResource {
+			if failOnInvalidResource && len(invalidObjectsResult) > 0 {
 				result.Reports = append(result.Reports, invalidObjectsResult...)
+				// run.Run set the status from the check reports alone, so the load
+				// errors added here would otherwise leave it marked as passed.
+				result.Summary.ChecksStatus = run.ChecksFailed
 			}
 
 			// Validate and pair formats with outputs
