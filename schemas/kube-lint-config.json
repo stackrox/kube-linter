@@ -87,6 +87,10 @@
                 ],
                 "additionalProperties": false
             }
+        },
+        "failOnInvalidResource": {
+            "type": "boolean",
+            "description": "Report objects that could not be loaded as failed-to-load-object lint errors, so lint exits with a non-zero code"
         }
     },
     "additionalProperties": false

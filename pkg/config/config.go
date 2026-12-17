@@ -36,6 +36,10 @@ type Config struct {
 	// +flagName=-
 	CustomChecks []Check      `json:"customChecks,omitempty"`
 	Checks       ChecksConfig `json:"checks,omitempty"`
+	// FailOnInvalidResource, if set, reports every object that could not be loaded
+	// as a "failed-to-load-object" lint error, so lint exits with a non-zero code.
+	// +flagName=-
+	FailOnInvalidResource bool `json:"failOnInvalidResource,omitempty"`
 }
 
 // Defines the list of default config filenames to check if parameter isn't passed in
