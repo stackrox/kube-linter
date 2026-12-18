@@ -143,3 +143,55 @@ func (s *DnsconfigOptionsTestSuite) TestDnsconfigOptionsMatched() {
 		},
 	})
 }
+
+func (s *DnsconfigOptionsTestSuite) TestDnsconfigOptionWithoutValueNotMatched() {
+	s.ctx.AddMockDeployment(s.T(), deploymentName)
+
+	s.ctx.ModifyDeployment(s.T(), deploymentName, func(deployment *appsV1.Deployment) {
+		dnsconfig := &v1.PodDNSConfig{
+			Options: []v1.PodDNSConfigOption{
+				{
+					Name: key,
+				},
+			},
+		}
+		deployment.Spec.Template.Spec.DNSConfig = dnsconfig
+	})
+
+	s.Validate(s.ctx, []templates.TestCase{
+		{
+			Param: params.Params{Key: key, Value: value},
+			Diagnostics: map[string][]diagnostic.Diagnostic{
+				deploymentName: {
+					{
+						Message: fmt.Sprintf("DNSConfig Options \"%s:%s\" not found.", key, value),
+					},
+				},
+			},
+			ExpectInstantiationError: false,
+		},
+	})
+}
+
+func (s *DnsconfigOptionsTestSuite) TestDnsconfigOptionWithoutValueMatched() {
+	s.ctx.AddMockDeployment(s.T(), deploymentName)
+
+	s.ctx.ModifyDeployment(s.T(), deploymentName, func(deployment *appsV1.Deployment) {
+		dnsconfig := &v1.PodDNSConfig{
+			Options: []v1.PodDNSConfigOption{
+				{
+					Name: "edns0",
+				},
+			},
+		}
+		deployment.Spec.Template.Spec.DNSConfig = dnsconfig
+	})
+
+	s.Validate(s.ctx, []templates.TestCase{
+		{
+			Param:                    params.Params{Key: "edns0"},
+			Diagnostics:              nil,
+			ExpectInstantiationError: false,
+		},
+	})
+}
