@@ -8,6 +8,13 @@ on:
     branches-ignore: "dependabot/**"
     tags:
       - "*"
+  # Dependabot auto-merges are pushed with GITHUB_TOKEN, and a push made with
+  # that token starts no workflow run. main has therefore gone months at a time
+  # with no build and no coverage upload, which leaves every pull request
+  # comparing against a stale base. A weekly run keeps the base current.
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
 
 env:
   # Use docker.io for Docker Hub if empty
@@ -17,7 +24,12 @@ env:
 
 jobs:
   build-and-test:
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
+    outputs:
+      codecov-unit: ${{ steps.codecov-unit.outcome }}
+      codecov-bats: ${{ steps.codecov-bats.outcome }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -60,11 +72,19 @@ jobs:
         run: make test
 
       - name: Upload coverage reports to Codecov
+        id: codecov-unit
         uses: codecov/codecov-action@v7.1.1
+        # Report failed uploads separately so they cannot block the tests,
+        # binary artifacts or downstream jobs that use those artifacts.
+        continue-on-error: true
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           slug: stackrox/kube-linter
           flags: unit
+          # A rejected upload is otherwise silent: the step reports success and
+          # main simply stops receiving reports. Pull requests from forks have
+          # no token and upload tokenless, so they stay tolerant.
+          fail_ci_if_error: ${{ github.event_name != 'pull_request' }}
 
       - name: Run E2E tests
         run: make e2e-test
@@ -78,11 +98,14 @@ jobs:
         run: make e2e-bats
 
       - name: Upload coverage reports to Codecov
+        id: codecov-bats
         uses: codecov/codecov-action@v7.1.1
+        continue-on-error: true
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           slug: stackrox/kube-linter
           flags: bats
+          fail_ci_if_error: ${{ github.event_name != 'pull_request' }}
 
       - name: Upload Linux binary
         uses: actions/upload-artifact@v7
@@ -96,8 +119,26 @@ jobs:
           name: kube-linter.exe
           path: dist/kube-linter_windows_amd64_v1/kube-linter.exe
 
+  report-coverage-failure:
+    needs: build-and-test
+    if: >-
+      github.event_name != 'pull_request' &&
+      (needs.build-and-test.outputs.codecov-unit == 'failure' ||
+       needs.build-and-test.outputs.codecov-bats == 'failure')
+    permissions: {}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail if a coverage upload was rejected
+        run: |
+          echo "A coverage upload was rejected by Codecov." >&2
+          echo "unit: ${{ needs.build-and-test.outputs.codecov-unit }}, bats: ${{ needs.build-and-test.outputs.codecov-bats }}" >&2
+          exit 1
+
   test-sarif:
     needs: build-and-test
+    permissions:
+      contents: read
+      security-events: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -145,6 +186,8 @@ jobs:
   windows-sanity-test:
     name: Windows sanity test
     needs: build-and-test
+    permissions:
+      contents: read
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
