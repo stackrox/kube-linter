@@ -27,6 +27,9 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-latest
+    outputs:
+      codecov-unit: ${{ steps.codecov-unit.outcome }}
+      codecov-bats: ${{ steps.codecov-bats.outcome }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -71,10 +74,8 @@ jobs:
       - name: Upload coverage reports to Codecov
         id: codecov-unit
         uses: codecov/codecov-action@v7.1.1
-        # A rejected upload must be visible, but it must not take the rest of
-        # the job with it: this step runs before the E2E and bats tests and
-        # before the binary artifacts, and two jobs depend on this one. The
-        # outcome is recorded here and turned into a failure at the very end.
+        # Report failed uploads separately so they cannot block the tests,
+        # binary artifacts or downstream jobs that use those artifacts.
         continue-on-error: true
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
@@ -118,17 +119,19 @@ jobs:
           name: kube-linter.exe
           path: dist/kube-linter_windows_amd64_v1/kube-linter.exe
 
+  report-coverage-failure:
+    needs: build-and-test
+    if: >-
+      github.event_name != 'pull_request' &&
+      (needs.build-and-test.outputs.codecov-unit == 'failure' ||
+       needs.build-and-test.outputs.codecov-bats == 'failure')
+    permissions: {}
+    runs-on: ubuntu-latest
+    steps:
       - name: Fail if a coverage upload was rejected
-        # Runs last on purpose: every test and every artifact upload above has
-        # already happened by now, so a rejected upload is reported without
-        # costing the job its validation.
-        if: >-
-          github.event_name != 'pull_request' &&
-          (steps.codecov-unit.outcome == 'failure' ||
-           steps.codecov-bats.outcome == 'failure')
         run: |
           echo "A coverage upload was rejected by Codecov." >&2
-          echo "unit: ${{ steps.codecov-unit.outcome }}, bats: ${{ steps.codecov-bats.outcome }}" >&2
+          echo "unit: ${{ needs.build-and-test.outputs.codecov-unit }}, bats: ${{ needs.build-and-test.outputs.codecov-bats }}" >&2
           exit 1
 
   test-sarif:
