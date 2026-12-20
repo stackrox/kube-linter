@@ -123,6 +123,7 @@ jobs:
     needs: build-and-test
     if: >-
       github.event_name != 'pull_request' &&
+      !cancelled() &&
       (needs.build-and-test.outputs.codecov-unit == 'failure' ||
        needs.build-and-test.outputs.codecov-bats == 'failure')
     permissions: {}
