@@ -69,7 +69,9 @@ jobs:
         run: make generated-srcs && git diff --exit-code HEAD
 
       - name: Run unit tests
-        run: make test
+        run: |
+          make test
+          mv coverage.out coverage-unit.out
 
       - name: Upload coverage reports to Codecov
         id: codecov-unit
@@ -81,6 +83,8 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
           slug: stackrox/kube-linter
           flags: unit
+          files: coverage-unit.out
+          disable_search: true
           # A rejected upload is otherwise silent: the step reports success and
           # main simply stops receiving reports. Pull requests from forks have
           # no token and upload tokenless, so they stay tolerant.
@@ -95,7 +99,17 @@ jobs:
           bats-version: 1.5.0
 
       - name: Run bats tests
-        run: make e2e-bats
+        run: |
+          # Run BATS with coverage without replacing the release binaries.
+          bin="$RUNNER_TEMP/kube-linter-bats"
+          CGO_ENABLED=0 go build -mod=readonly -trimpath -cover -o "$bin" ./cmd/kube-linter
+          make --old-file="$bin" KUBE_LINTER_BIN="$bin" e2e-bats
+          # covdata can succeed with an empty profile when no counters were written.
+          grep -Eq ' [0-9]+ [1-9][0-9]*$' coverage.out || {
+            echo "::error::BATS did not record any coverage hits"
+            exit 1
+          }
+          mv coverage.out coverage-bats.out
 
       - name: Upload coverage reports to Codecov
         id: codecov-bats
@@ -105,6 +119,8 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
           slug: stackrox/kube-linter
           flags: bats
+          files: coverage-bats.out
+          disable_search: true
           fail_ci_if_error: ${{ github.event_name != 'pull_request' }}
 
       - name: Upload Linux binary
