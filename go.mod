@@ -7,7 +7,7 @@ require (
 	github.com/bmatcuk/doublestar/v4 v4.10.7
 	github.com/cert-manager/cert-manager v1.20.3
 	github.com/fatih/color v1.19.0
-	github.com/go-viper/mapstructure/v2 v2.5.0
+	github.com/go-viper/mapstructure/v2 v2.6.0
 	github.com/goccy/go-yaml v1.19.2
 	github.com/google/cel-go v0.31.0
 	github.com/lburgazzoli/k8s-manifests-lib v0.1.4-0.20260604152250-c709b6bbaabb
