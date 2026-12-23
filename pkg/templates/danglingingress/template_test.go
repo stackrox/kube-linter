@@ -397,3 +397,66 @@ func (s *DanglingIngressTestSuite) TestIngressWithResoucesInsteadofServicesPasse
 		},
 	})
 }
+
+func (s *DanglingIngressTestSuite) addAnnotation(name, key string) {
+	s.ctx.ModifyIngress(s.T(), name, func(ingress *networkingV1.Ingress) {
+		ingress.Annotations = map[string]string{key: `{"Type": "redirect"}`}
+	})
+}
+
+func (s *DanglingIngressTestSuite) TestIngressWithALBActionPasses() {
+	s.addIngressWithNamedPorts(ingressName1, "ssl-redirect", "use-annotation")
+	s.addAnnotation(ingressName1, "alb.ingress.kubernetes.io/actions.ssl-redirect")
+
+	s.Validate(s.ctx, []templates.TestCase{
+		{
+			Param: params.Params{},
+			Diagnostics: map[string][]diagnostic.Diagnostic{
+				ingressName1: {},
+			},
+			ExpectInstantiationError: false,
+		},
+	})
+}
+
+func (s *DanglingIngressTestSuite) TestIngressWithALBActionAsDefaultBackendStillReportsMissingService() {
+	s.addIngressWithDefaultBackend(ingressName1, "ssl-redirect", []string{serviceName1})
+	s.addAnnotation(ingressName1, "alb.ingress.kubernetes.io/actions.ssl-redirect")
+	s.ctx.ModifyIngress(s.T(), ingressName1, func(ingress *networkingV1.Ingress) {
+		ingress.Spec.DefaultBackend.Service.Port = networkingV1.ServiceBackendPort{Name: "use-annotation"}
+	})
+
+	s.Validate(s.ctx, []templates.TestCase{
+		{
+			Param: params.Params{},
+			Diagnostics: map[string][]diagnostic.Diagnostic{
+				ingressName1: {{Message: "no service found matching ingress label (service-1), port 80"}},
+			},
+			ExpectInstantiationError: false,
+		},
+	})
+}
+
+func (s *DanglingIngressTestSuite) TestIngressWithoutMatchingALBActionFails() {
+	const ingressName3 = "ingress-3"
+	// No annotation at all.
+	s.addIngressWithNamedPorts(ingressName1, "ssl-redirect", "use-annotation")
+	// Annotation for a different action.
+	s.addIngressWithNamedPorts(ingressName2, "ssl-redirect", "use-annotation")
+	s.addAnnotation(ingressName2, "alb.ingress.kubernetes.io/actions.other")
+	// Matching annotation, but the port does not refer to it.
+	s.addIngressWithNamedPorts(ingressName3, "ssl-redirect", "http")
+	s.addAnnotation(ingressName3, "alb.ingress.kubernetes.io/actions.ssl-redirect")
+
+	s.Validate(s.ctx, []templates.TestCase{
+		{
+			Param: params.Params{},
+			Diagnostics: map[string][]diagnostic.Diagnostic{
+				ingressName1: {{Message: "no service found matching ingress label (ssl-redirect), port use-annotation"}},
+				ingressName2: {{Message: "no service found matching ingress label (ssl-redirect), port use-annotation"}},
+				ingressName3: {{Message: "no service found matching ingress label (ssl-redirect), port http"}},
+			},
+			ExpectInstantiationError: false,
+		},
+	})
+}

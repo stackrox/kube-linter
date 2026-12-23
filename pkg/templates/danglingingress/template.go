@@ -17,6 +17,12 @@ import (
 
 const (
 	templateKey = "dangling-ingress"
+
+	// The AWS Load Balancer Controller treats a backend with this port name as an action defined in an
+	// annotation on the ingress, keyed by the backend's service name, rather than as a reference to a service.
+	// See https://kubernetes-sigs.github.io/aws-load-balancer-controller/latest/guide/ingress/annotations/#actions
+	albActionPortName         = "use-annotation"
+	albActionAnnotationPrefix = "alb.ingress.kubernetes.io/actions."
 )
 
 type serviceDescriptor struct {
@@ -24,9 +30,17 @@ type serviceDescriptor struct {
 	port intstr.IntOrString
 }
 
-func getSelectorsFromIngressBackend(b *networkingV1.IngressBackend) (serviceDescriptor, bool) {
+func isALBAction(service *networkingV1.IngressServiceBackend, annotations map[string]string) bool {
+	if service.Port.Name != albActionPortName {
+		return false
+	}
+	_, found := annotations[albActionAnnotationPrefix+service.Name]
+	return found
+}
+
+func getSelectorsFromIngressBackend(b *networkingV1.IngressBackend, annotations map[string]string) (serviceDescriptor, bool) {
 	service := b.Service
-	if service == nil {
+	if service == nil || isALBAction(service, annotations) {
 		return serviceDescriptor{}, false
 	}
 
@@ -47,7 +61,7 @@ func getSelectorsFromIngress(ingress *networkingV1.Ingress) map[serviceDescripto
 	selectors := map[serviceDescriptor]struct{}{}
 
 	if defaultBack := ingress.Spec.DefaultBackend; defaultBack != nil {
-		if s, found := getSelectorsFromIngressBackend(defaultBack); found {
+		if s, found := getSelectorsFromIngressBackend(defaultBack, ingress.Annotations); found {
 			selectors[s] = struct{}{}
 		}
 	}
@@ -60,7 +74,7 @@ func getSelectorsFromIngress(ingress *networkingV1.Ingress) map[serviceDescripto
 
 		for _, p := range spec.Paths {
 			p := p
-			if s, found := getSelectorsFromIngressBackend(&p.Backend); found {
+			if s, found := getSelectorsFromIngressBackend(&p.Backend, ingress.Annotations); found {
 				selectors[s] = struct{}{}
 			}
 		}
@@ -89,7 +103,7 @@ func init() {
 				selectors := getSelectorsFromIngress(ingress)
 
 				// if there aren't any service selectors found we assume that the backend's are specified
-				// by resources and will skip over this.
+				// by resources or ALB actions and will skip over this.
 				if len(selectors) == 0 {
 					return nil
 				}
