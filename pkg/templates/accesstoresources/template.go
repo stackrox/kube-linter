@@ -107,8 +107,8 @@ func findClusterRole(name string, lintCtx lintcontext.LintContext, resourceRegex
 // find clusterroles by label selectors, and check if they have access to the specified resources and verbs
 func findAggregatedAccesses(clusterroles []*rbacV1.ClusterRole, selectors []metaV1.LabelSelector, resourceRegexes, verbRegexes []*regexp.Regexp) []diagnostic.Diagnostic {
 	var results []diagnostic.Diagnostic
-	for _, s := range selectors {
-		labelSelector, err := metaV1.LabelSelectorAsSelector(&metaV1.LabelSelector{MatchLabels: s.MatchLabels})
+	for i := range selectors {
+		labelSelector, err := metaV1.LabelSelectorAsSelector(&selectors[i])
 		if err != nil {
 			continue
 		}

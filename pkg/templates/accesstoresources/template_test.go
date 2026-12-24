@@ -19,6 +19,7 @@ const (
 	role2               = "role2"
 	clusterRole1        = "cluster-role1"
 	clusterRole2        = "cluster-role2"
+	clusterRole3        = "cluster-role3"
 	roleBinding1        = "role-binding1"
 	roleBinding2        = "role-binding2"
 	clusterRoleBinding1 = "cluster-role-binding1"
@@ -270,6 +271,39 @@ func (s *AccessToSecretsTestSuite) TestRoleBindingReferencesClusterRoleWithAcces
 func (s *AccessToSecretsTestSuite) TestClusterRoleWithAggregationRule() {
 	s.addClusterRole(clusterRole1, nil, rules2, aggRule)
 	s.addClusterRole(clusterRole2, labels1, rules4, rbacV1.AggregationRule{})
+	s.addClusterRoleBinding(clusterRoleBinding1, clusterRoleRef1, subjects1)
+
+	s.Validate(s.ctx, []templates.TestCase{
+		{
+			Param: params.Params{
+				FlagRolesNotFound: false,
+				Resources:         []string{"^secrets$"},
+				Verbs:             []string{"^get$", "^create$", "^watch$"},
+			},
+			Diagnostics: map[string][]diagnostic.Diagnostic{
+				clusterRoleBinding1: {
+					{Message: fmt.Sprintf("binding via aggregationRule to %q clusterrole that has [get watch] access to [*]", clusterRole2)},
+				},
+			},
+			ExpectInstantiationError: false,
+		},
+	})
+}
+
+func (s *AccessToSecretsTestSuite) TestClusterRoleWithAggregationRuleMatchExpressions() {
+	aggRuleWithExpression := rbacV1.AggregationRule{
+		ClusterRoleSelectors: []metaV1.LabelSelector{{
+			MatchExpressions: []metaV1.LabelSelectorRequirement{{
+				Key:      "app",
+				Operator: metaV1.LabelSelectorOpIn,
+				Values:   []string{"test1"},
+			}},
+		}},
+	}
+	s.addClusterRole(clusterRole1, nil, rules2, aggRuleWithExpression)
+	s.addClusterRole(clusterRole2, labels1, rules4, rbacV1.AggregationRule{})
+	// Not selected by the expression, so its access to secrets must not be reported.
+	s.addClusterRole(clusterRole3, map[string]string{"app": "test2"}, rules3, rbacV1.AggregationRule{})
 	s.addClusterRoleBinding(clusterRoleBinding1, clusterRoleRef1, subjects1)
 
 	s.Validate(s.ctx, []templates.TestCase{
