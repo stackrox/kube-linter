@@ -323,6 +323,42 @@ func (s *AccessToSecretsTestSuite) TestClusterRoleWithAggregationRuleMatchExpres
 	})
 }
 
+func (s *AccessToSecretsTestSuite) TestClusterRoleWithNestedAggregationRule() {
+	selectApp := func(value string) rbacV1.AggregationRule {
+		return rbacV1.AggregationRule{
+			ClusterRoleSelectors: []metaV1.LabelSelector{{
+				MatchExpressions: []metaV1.LabelSelectorRequirement{{
+					Key:      "app",
+					Operator: metaV1.LabelSelectorOpIn,
+					Values:   []string{value},
+				}},
+			}},
+		}
+	}
+	// clusterRole1 selects clusterRole2, which has no rules of its own and selects clusterRole3.
+	// clusterRole3 selects clusterRole1 again, so the search must also stop at the cycle.
+	s.addClusterRole(clusterRole1, map[string]string{"app": "root"}, nil, selectApp("middle"))
+	s.addClusterRole(clusterRole2, map[string]string{"app": "middle"}, nil, selectApp("leaf"))
+	s.addClusterRole(clusterRole3, map[string]string{"app": "leaf"}, rules4, selectApp("root"))
+	s.addClusterRoleBinding(clusterRoleBinding1, clusterRoleRef1, subjects1)
+
+	s.Validate(s.ctx, []templates.TestCase{
+		{
+			Param: params.Params{
+				FlagRolesNotFound: false,
+				Resources:         []string{"^secrets$"},
+				Verbs:             []string{"^get$", "^create$", "^watch$"},
+			},
+			Diagnostics: map[string][]diagnostic.Diagnostic{
+				clusterRoleBinding1: {
+					{Message: fmt.Sprintf("binding via aggregationRule to %q clusterrole that has [get watch] access to [*]", clusterRole3)},
+				},
+			},
+			ExpectInstantiationError: false,
+		},
+	})
+}
+
 func (s *AccessToSecretsTestSuite) TestRoleWithNoAccessToDeployments() {
 	rulesForRole := rules1
 	rulesForRole = append(rulesForRole, rules2...)
