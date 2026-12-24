@@ -93,7 +93,7 @@ func findClusterRole(name string, lintCtx lintcontext.LintContext, resourceRegex
 				results = append(results, diagnostic.Diagnostic{Message: fmt.Sprintf("binding to %q clusterrole that has %s", r.Name, strings.Join(accesses, ", "))})
 			}
 			if r.AggregationRule != nil && len(r.AggregationRule.ClusterRoleSelectors) > 0 {
-				resultsAggregated := findAggregatedAccesses(clusterroles, r.AggregationRule.ClusterRoleSelectors, map[string]bool{r.Name: true}, resourceRegexes, verbRegexes)
+				resultsAggregated := findAggregatedAccesses(clusterroles, r.AggregationRule.ClusterRoleSelectors, map[*rbacV1.ClusterRole]bool{r: true}, resourceRegexes, verbRegexes)
 				results = append(results, resultsAggregated...)
 			}
 		}
@@ -105,9 +105,10 @@ func findClusterRole(name string, lintCtx lintcontext.LintContext, resourceRegex
 }
 
 // find clusterroles by label selectors, and check if they have access to the specified resources and verbs.
-// A selected clusterrole can be an aggregate itself, so its own selectors are followed too. The visited names
-// keep each clusterrole from being checked more than once, also when aggregates select each other.
-func findAggregatedAccesses(clusterroles []*rbacV1.ClusterRole, selectors []metaV1.LabelSelector, visited map[string]bool, resourceRegexes, verbRegexes []*regexp.Regexp) []diagnostic.Diagnostic {
+// A selected clusterrole can be an aggregate itself, so its own selectors are followed too. The visited set
+// keeps each clusterrole from being checked more than once, also when aggregates select each other. It holds
+// objects rather than names, because several manifests can define a clusterrole with the same name.
+func findAggregatedAccesses(clusterroles []*rbacV1.ClusterRole, selectors []metaV1.LabelSelector, visited map[*rbacV1.ClusterRole]bool, resourceRegexes, verbRegexes []*regexp.Regexp) []diagnostic.Diagnostic {
 	var results []diagnostic.Diagnostic
 	for i := range selectors {
 		labelSelector, err := metaV1.LabelSelectorAsSelector(&selectors[i])
@@ -115,8 +116,8 @@ func findAggregatedAccesses(clusterroles []*rbacV1.ClusterRole, selectors []meta
 			continue
 		}
 		for _, r := range clusterroles {
-			if !visited[r.Name] && labelSelector.Matches(labels.Set(r.GetLabels())) { // Found the aggregated clusterrole!
-				visited[r.Name] = true
+			if !visited[r] && labelSelector.Matches(labels.Set(r.GetLabels())) { // Found the aggregated clusterrole!
+				visited[r] = true
 				accesses := checkAccess(r.Rules, resourceRegexes, verbRegexes)
 				if len(accesses) > 0 {
 					results = append(results, diagnostic.Diagnostic{Message: fmt.Sprintf("binding via aggregationRule to %q clusterrole that has %s", r.Name, strings.Join(accesses, ", "))})

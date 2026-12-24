@@ -2,8 +2,10 @@ package accesstoresources
 
 import (
 	"fmt"
+	"regexp"
 	"testing"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/suite"
 	"golang.stackrox.io/kube-linter/pkg/diagnostic"
 	"golang.stackrox.io/kube-linter/pkg/lintcontext/mocks"
@@ -357,6 +359,23 @@ func (s *AccessToSecretsTestSuite) TestClusterRoleWithNestedAggregationRule() {
 			ExpectInstantiationError: false,
 		},
 	})
+}
+
+func TestFindAggregatedAccessesChecksRolesWithTheSameName(t *testing.T) {
+	newRole := func(rules []rbacV1.PolicyRule) *rbacV1.ClusterRole {
+		return &rbacV1.ClusterRole{
+			ObjectMeta: metaV1.ObjectMeta{Name: clusterRole2, Labels: map[string]string{"app": "test1"}},
+			Rules:      rules,
+		}
+	}
+	selectors := []metaV1.LabelSelector{{MatchLabels: map[string]string{"app": "test1"}}}
+	resources := []*regexp.Regexp{regexp.MustCompile("^secrets$")}
+	verbs := []*regexp.Regexp{regexp.MustCompile("^get$")}
+
+	// Only the second manifest grants access.
+	roles := []*rbacV1.ClusterRole{newRole(nil), newRole(rules4)}
+	results := findAggregatedAccesses(roles, selectors, map[*rbacV1.ClusterRole]bool{}, resources, verbs)
+	assert.Len(t, results, 1)
 }
 
 func (s *AccessToSecretsTestSuite) TestRoleWithNoAccessToDeployments() {
