@@ -366,7 +366,7 @@ minReplicas: 3
 
 **Enabled by default**: No
 
-**Description**: Indicates when containers do not explicitly set allowPrivilegeEscalation to false. Containers without an explicit false value rely on runtime defaults, which can allow privilege escalation in some configurations.
+**Description**: Alert when containers do not explicitly set allowPrivilegeEscalation to false
 
 **Remediation**: Explicitly set allowPrivilegeEscalation to false in the container securityContext.
 

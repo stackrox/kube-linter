@@ -789,14 +789,14 @@ KubeLinter supports the following templates:
 **Parameters**:
 
 ```yaml
-- description: RequireExplicitFalse, when true, requires containers to explicitly
-    set allowPrivilegeEscalation to false for compliance and to avoid relying on
-    runtime defaults that may allow privilege escalation.
+- description: RequireExplicitFalse, when true, also flags containers that do not
+    explicitly set allowPrivilegeEscalation to false. This is useful for compliance
+    regimes (for example, the Kubernetes Pod Security Standards "restricted" profile)
+    that require the field to be set explicitly rather than relying on the default.
   name: requireExplicitFalse
   required: false
   type: boolean
 ```
-
 
 ## Privileged Containers
 
