@@ -366,18 +366,17 @@ minReplicas: 3
 
 **Enabled by default**: No
 
-**Description**: Indicates when containers do not explicitly set allowPrivilegeEscalation to false.
+**Description**: Indicates when containers do not explicitly set `allowPrivilegeEscalation` to `false`.
 
-**Remediation**: Set allowPrivilegeEscalation to false in the container securityContext.
+**Remediation**: Set `allowPrivilegeEscalation: false` in your container's `securityContext`.
 
-**Template**:[privilege-escalation-container](templates.md#privilege-escalation-container)
+**Template**: [privilege-escalation](templates.md#privilege-escalation)
 
 **Parameters**:
 
 ```yaml
 requireExplicitFalse: true
 ```
-
 ## no-anti-affinity
 
 **Enabled by default**: Yes
@@ -530,7 +529,7 @@ acceptedPriorityClassNames:
 
 **Remediation**: Ensure containers do not allow privilege escalation by setting allowPrivilegeEscalation=false, privileged=false and removing CAP_SYS_ADMIN capability. See https://kubernetes.io/docs/tasks/configure-pod-container/security-context/ for more details.
 
-**Template**:[privilege-escalation-container](templates.md#privilege-escalation-on-containers)
+**Template**: [privilege-escalation-container](templates.md#privilege-escalation-on-containers)
 ## privileged-container
 
 **Enabled by default**: Yes
