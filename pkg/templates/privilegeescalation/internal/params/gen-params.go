@@ -17,6 +17,11 @@ var (
 	_ = util.MustParseParameterDesc
 
 	ParamDescs = []check.ParameterDesc{
+		{
+			Name:        "requireExplicitFalse",
+			Description: "RequireExplicitFalse, when true, also flags containers that do not explicitly set allowPrivilegeEscalation to false. This is useful for compliance regimes (for example, the Kubernetes Pod Security Standards \"restricted\" profile) that require the field to be set explicitly rather than relying on the default.",
+			Type:        check.BoolParameter,
+		},
 	}
 )
 
@@ -24,7 +29,7 @@ func (p *Params) Validate() error {
 	var validationErrors []string
 	if len(validationErrors) > 0 {
 		return fmt.Errorf("invalid parameters: %s", strings.Join(validationErrors, ", "))
-    }
+	}
 	return nil
 }
 
@@ -42,10 +47,10 @@ func ParseAndValidate(m map[string]interface{}) (interface{}, error) {
 	return p, nil
 }
 
-// WrapInstantiateFunc is a convenience wrapper that wraps an untyped instantiate function
-// into a typed one.
-func WrapInstantiateFunc(f func(p Params) (check.Func, error)) func(interface{}) (check.Func, error) {
-	return func(paramsInt interface{}) (check.Func, error) {
-		return f(paramsInt.(Params))
+// WrapInstantiateFunc is a convenience wrapper that wraps the instantiate function to the generic type
+// expected by the Template struct.
+func WrapInstantiateFunc(f func(p Params) (check.Func, error)) func(params interface{}) (check.Func, error) {
+	return func(params interface{}) (check.Func, error) {
+		return f(params.(Params))
 	}
 }
