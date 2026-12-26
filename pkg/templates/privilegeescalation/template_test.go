@@ -38,7 +38,7 @@ func (s *PrivilegeEscalationTestSuite) TestRequireExplicitFalseFlagsMissingField
 
 	s.Validate(s.ctx, []templates.TestCase{
 		{
-			Param:       params.Params{RequireExplicitFalse: true},
+			Param: params.Params{RequireExplicitFalse: true},
 			Diagnostics: map[string][]diagnostic.Diagnostic{
 				deploymentName: {
 					{Message: `container "app" does not explicitly set allowPrivilegeEscalation to false`},
@@ -62,7 +62,7 @@ func (s *PrivilegeEscalationTestSuite) TestRequireExplicitFalseFlagsMissingSecur
 
 	s.Validate(s.ctx, []templates.TestCase{
 		{
-			Param:       params.Params{RequireExplicitFalse: true},
+			Param: params.Params{RequireExplicitFalse: true},
 			Diagnostics: map[string][]diagnostic.Diagnostic{
 				deploymentName: {
 					{Message: `container "app" does not explicitly set allowPrivilegeEscalation to false`},
@@ -108,7 +108,7 @@ func (s *PrivilegeEscalationTestSuite) TestExplicitTrueStillFlagged() {
 
 	s.Validate(s.ctx, []templates.TestCase{
 		{
-			Param:       params.Params{RequireExplicitFalse: true},
+			Param: params.Params{RequireExplicitFalse: true},
 			Diagnostics: map[string][]diagnostic.Diagnostic{
 				deploymentName: {
 					{Message: `container "app" has AllowPrivilegeEscalation set to true.`},
