@@ -562,7 +562,7 @@ get_value_from() {
 }
 
 @test "no-allow-privilege-escalation" {
-  tmp="tests/checks/no-allow-privilege-escalation.yml"
+  tmp="e2etests/tests/checks/no-allow-privilege-escalation.yml"
   cmd="${KUBE_LINTER_BIN} lint --include no-allow-privilege-escalation --do-not-auto-add-defaults --format json ${tmp}"
   run ${cmd}
 
