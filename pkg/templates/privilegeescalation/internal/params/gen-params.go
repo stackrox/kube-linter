@@ -15,11 +15,10 @@ import (
 var (
 	// Use some imports in case they don't get used otherwise.
 	_ = util.MustParseParameterDesc
-
 	ParamDescs = []check.ParameterDesc{
 		{
 			Name:        "requireExplicitFalse",
-			Description: "RequireExplicitFalse, when true, also flags containers that do not explicitly set allowPrivilegeEscalation to false. This is useful for compliance regimes (for example, the Kubernetes Pod Security Standards \"restricted\" profile) that require the field to be set explicitly rather than relying on the default.",
+			Description: "RequireExplicitFalse, when true, flags containers that do not explicitly set allowPrivilegeEscalation to false, including containers without a securityContext or without the allowPrivilegeEscalation field.",
 			Type:        check.BooleanType,
 		},
 	}
