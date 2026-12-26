@@ -582,6 +582,15 @@ value: '[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+'
 ```yaml
 key: owner
 ```
+## resource-requests-exceed-limits
+
+**Enabled by default**: No
+
+**Description**: Indicates when a container's resource request is greater than the corresponding limit.
+
+**Remediation**: Set each resource request to a value less than or equal to its limit. Refer to https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#requests-and-limits for details.
+
+**Template**: [resource-requests-exceed-limits](templates.md#resource-requests-exceed-limits)
 ## restart-policy
 
 **Enabled by default**: No
