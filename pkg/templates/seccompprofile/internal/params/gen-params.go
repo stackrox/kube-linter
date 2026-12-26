@@ -11,7 +11,6 @@ import (
 var (
 	// Use some imports in case they don't get used otherwise.
 	_ = util.MustParseParameterDesc
-
 	ParamDescs = []check.ParameterDesc{}
 )
 
