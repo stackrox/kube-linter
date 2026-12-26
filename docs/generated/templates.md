@@ -936,6 +936,7 @@ KubeLinter supports the following templates:
 
 **Supported Objects**: DeploymentLike
 
+
 ## Service Account
 
 **Key**: `service-account`

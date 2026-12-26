@@ -1,8 +1,4 @@
-//go:build templatecodegen
-
 package params
 
-// Params has no parameters.
+// Params represents the params accepted by this template.
 type Params struct{}
-
-

@@ -561,23 +561,6 @@ get_value_from() {
   [[ "${count}" == "2" ]]
 }
 
-@test "require-seccomp-profile" {
-  tmp="tests/checks/require-seccomp-profile.yml"
-  cmd="${KUBE_LINTER_BIN} lint --include require-seccomp-profile --do-not-auto-add-defaults --format json ${tmp}"
-  run ${cmd}
-
-  print_info "${status}" "${output}" "${cmd}" "${tmp}"
-  [ "$status" -eq 1 ]
-
-  message1=$(get_value_from "${lines[0]}" '.Reports[0].Object.K8sObject.GroupVersionKind.Kind + ": " + .Reports[0].Diagnostic.Message')
-  message2=$(get_value_from "${lines[0]}" '.Reports[1].Object.K8sObject.GroupVersionKind.Kind + ": " + .Reports[1].Diagnostic.Message')
-  count=$(get_value_from "${lines[0]}" '.Reports | length')
-
-  [[ "${message1}" == "Deployment: container \"missing\" does not set a seccomp profile of RuntimeDefault or Localhost" ]]
-  [[ "${message2}" == "Deployment: container \"unconfined\" does not set a seccomp profile of RuntimeDefault or Localhost" ]]
-  [[ "${count}" == "2" ]]
-}
-
 @test "no-anti-affinity" {
   tmp="tests/checks/no-anti-affinity.yml"
   cmd="${KUBE_LINTER_BIN} lint --include no-anti-affinity --do-not-auto-add-defaults --format json ${tmp}"
@@ -883,6 +866,23 @@ get_value_from() {
   [[ "${message3}" == "Deployment: container \"fire-deployment-udp\" does not expose port udp for the TCPSocket" ]]
   [[ "${message4}" == "Deployment: container \"fire-deployment-grpc\" does not expose port 8080 for the GRPC check" ]]
   [[ "${count}" == "4" ]]
+}
+
+@test "require-seccomp-profile" {
+  tmp="tests/checks/require-seccomp-profile.yml"
+  cmd="${KUBE_LINTER_BIN} lint --include require-seccomp-profile --do-not-auto-add-defaults --format json ${tmp}"
+  run ${cmd}
+
+  print_info "${status}" "${output}" "${cmd}" "${tmp}"
+  [ "$status" -eq 1 ]
+
+  message1=$(get_value_from "${lines[0]}" '.Reports[0].Object.K8sObject.GroupVersionKind.Kind + ": " + .Reports[0].Diagnostic.Message')
+  message2=$(get_value_from "${lines[0]}" '.Reports[1].Object.K8sObject.GroupVersionKind.Kind + ": " + .Reports[1].Diagnostic.Message')
+  count=$(get_value_from "${lines[0]}" '.Reports | length')
+
+  [[ "${message1}" == "Deployment: container \"missing\" does not set a seccomp profile of RuntimeDefault or Localhost" ]]
+  [[ "${message2}" == "Deployment: container \"unconfined\" does not set a seccomp profile of RuntimeDefault or Localhost" ]]
+  [[ "${count}" == "2" ]]
 }
 
 @test "required-annotation-email" {
