@@ -1,0 +1,6 @@
+name: "no-allow-privilege-escalation"
+description: "Alert when containers do not explicitly set allowPrivilegeEscalation to false"
+remediation: "Explicitly set allowPrivilegeEscalation to false in the container securityContext."
+template: "privilege-escalation-container"
+params:
+  requireExplicitFalse: true
