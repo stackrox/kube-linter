@@ -786,6 +786,18 @@ KubeLinter supports the following templates:
 **Supported Objects**: DeploymentLike
 
 
+**Parameters**:
+
+```yaml
+- description: RequireExplicitFalse, when true, also flags containers that do not
+    explicitly set allowPrivilegeEscalation to false. This is useful for compliance
+    regimes (for example, the Kubernetes Pod Security Standards "restricted" profile)
+    that require the field to be set explicitly rather than relying on the default.
+  name: requireExplicitFalse
+  required: false
+  type: boolean
+```
+
 ## Privileged Containers
 
 **Key**: `privileged`

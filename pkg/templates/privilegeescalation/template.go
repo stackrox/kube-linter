@@ -27,14 +27,20 @@ func init() {
 		},
 		Parameters:             params.ParamDescs,
 		ParseAndValidateParams: params.ParseAndValidate,
-		Instantiate: params.WrapInstantiateFunc(func(_ params.Params) (check.Func, error) {
+		Instantiate: params.WrapInstantiateFunc(func(p params.Params) (check.Func, error) {
 			return util.PerContainerCheck(func(container *v1.Container) []diagnostic.Diagnostic {
 				securityContext := container.SecurityContext
 				if securityContext == nil {
+					if p.RequireExplicitFalse {
+						return []diagnostic.Diagnostic{{Message: fmt.Sprintf("container %q does not explicitly set allowPrivilegeEscalation to false", container.Name)}}
+					}
 					return nil
 				}
 				if securityContext.AllowPrivilegeEscalation != nil && *securityContext.AllowPrivilegeEscalation {
 					return []diagnostic.Diagnostic{{Message: fmt.Sprintf("container %q has AllowPrivilegeEscalation set to true.", container.Name)}}
+				}
+				if p.RequireExplicitFalse && securityContext.AllowPrivilegeEscalation == nil {
+					return []diagnostic.Diagnostic{{Message: fmt.Sprintf("container %q does not explicitly set allowPrivilegeEscalation to false", container.Name)}}
 				}
 				if securityContext.Privileged != nil && *securityContext.Privileged {
 					return []diagnostic.Diagnostic{{Message: fmt.Sprintf("container %q is Privileged hence allows privilege escalation.", container.Name)}}

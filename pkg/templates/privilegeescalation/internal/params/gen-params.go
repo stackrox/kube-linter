@@ -16,7 +16,24 @@ var (
 	// Use some imports in case they don't get used otherwise.
 	_ = util.MustParseParameterDesc
 
+	requireExplicitFalseParamDesc = util.MustParseParameterDesc(`{
+	"Name": "requireExplicitFalse",
+	"Type": "boolean",
+	"Description": "RequireExplicitFalse, when true, also flags containers that do not explicitly set allowPrivilegeEscalation to false. This is useful for compliance regimes (for example, the Kubernetes Pod Security Standards \"restricted\" profile) that require the field to be set explicitly rather than relying on the default.",
+	"Examples": null,
+	"Enum": null,
+	"SubParameters": null,
+	"ArrayElemType": "",
+	"Required": false,
+	"NoRegex": false,
+	"NotNegatable": false,
+	"XXXStructFieldName": "RequireExplicitFalse",
+	"XXXIsPointer": false
+}
+`)
+
 	ParamDescs = []check.ParameterDesc{
+		requireExplicitFalseParamDesc,
 	}
 )
 

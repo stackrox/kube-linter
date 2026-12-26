@@ -362,6 +362,21 @@ minReplicas: 3
 **Remediation**: Confirm that your deployment selector correctly matches the labels in its pod template.
 
 **Template**: [mismatching-selector](templates.md#mismatching-selector)
+## no-allow-privilege-escalation
+
+**Enabled by default**: No
+
+**Description**: Alert when containers do not explicitly set allowPrivilegeEscalation to false
+
+**Remediation**: Explicitly set allowPrivilegeEscalation to false in the container securityContext.
+
+**Template**: [privilege-escalation-container](templates.md#privilege-escalation-on-containers)
+
+**Parameters**:
+
+```yaml
+requireExplicitFalse: true
+```
 ## no-anti-affinity
 
 **Enabled by default**: Yes
