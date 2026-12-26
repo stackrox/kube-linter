@@ -561,6 +561,25 @@ get_value_from() {
   [[ "${count}" == "2" ]]
 }
 
+@test "no-allow-privilege-escalation" {
+  tmp="tests/checks/no-allow-privilege-escalation.yml"
+  cmd="${KUBE_LINTER_BIN} lint --include no-allow-privilege-escalation --do-not-auto-add-defaults --format json ${tmp}"
+  run ${cmd}
+
+  print_info "${status}" "${output}" "${cmd}" "${tmp}"
+  [ "$status" -eq 1 ]
+
+  message1=$(get_value_from "${lines[0]}" '.Reports[0].Object.K8sObject.GroupVersionKind.Kind + ": " + .Reports[0].Diagnostic.Message')
+  message2=$(get_value_from "${lines[0]}" '.Reports[1].Object.K8sObject.GroupVersionKind.Kind + ": " + .Reports[1].Diagnostic.Message')
+  message3=$(get_value_from "${lines[0]}" '.Reports[2].Object.K8sObject.GroupVersionKind.Kind + ": " + .Reports[2].Diagnostic.Message')
+  count=$(get_value_from "${lines[0]}" '.Reports | length')
+
+  [[ "${message1}" == "Deployment: container \"missing-field\" does not explicitly set allowPrivilegeEscalation to false." ]]
+  [[ "${message2}" == "Deployment: container \"no-security-context\" does not explicitly set allowPrivilegeEscalation to false." ]]
+  [[ "${message3}" == "Deployment: container \"explicit-true\" is set to allow privilege escalation." ]]
+  [[ "${count}" == "3" ]]
+}
+
 @test "no-anti-affinity" {
   tmp="tests/checks/no-anti-affinity.yml"
   cmd="${KUBE_LINTER_BIN} lint --include no-anti-affinity --do-not-auto-add-defaults --format json ${tmp}"
