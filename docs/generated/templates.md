@@ -789,9 +789,9 @@ KubeLinter supports the following templates:
 **Parameters**:
 
 ```yaml
-- description: RequireExplicitFalse, when true, flags containers that do not explicitly set
-    allowPrivilegeEscalation to false, including containers without a securityContext
-    or without the allowPrivilegeEscalation field.
+- description: RequireExplicitFalse, when true, requires containers to explicitly
+    set allowPrivilegeEscalation to false for compliance and to avoid relying on
+    runtime defaults that may allow privilege escalation.
   name: requireExplicitFalse
   required: false
   type: boolean
