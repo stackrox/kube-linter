@@ -27,6 +27,7 @@ func TestContainerSeccompProfiles(t *testing.T) {
 		},
 		Containers: []v1.Container{
 			{Name: "inherit"},
+			{Name: "inherit-with-security-context", SecurityContext: &v1.SecurityContext{}},
 			{
 				Name: "allowed-override",
 				SecurityContext: &v1.SecurityContext{
