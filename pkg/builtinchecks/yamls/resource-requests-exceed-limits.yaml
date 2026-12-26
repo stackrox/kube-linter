@@ -1,0 +1,9 @@
+name: "resource-requests-exceed-limits"
+description: "Indicates when a container's resource request is greater than the corresponding limit."
+remediation: >-
+  Set each resource request to a value less than or equal to its limit.
+  Refer to https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#requests-and-limits for details.
+scope:
+  objectKinds:
+    - DeploymentLike
+template: "resource-requests-exceed-limits"
