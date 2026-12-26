@@ -928,6 +928,14 @@ KubeLinter supports the following templates:
   type: boolean
 ```
 
+## Seccomp Profile
+
+**Key**: `seccomp-profile`
+
+**Description**: Flag pods and containers that do not set a seccomp profile of RuntimeDefault or Localhost
+
+**Supported Objects**: DeploymentLike
+
 ## Service Account
 
 **Key**: `service-account`
