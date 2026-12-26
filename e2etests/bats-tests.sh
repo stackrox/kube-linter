@@ -574,9 +574,9 @@ get_value_from() {
   message3=$(get_value_from "${lines[0]}" '.Reports[2].Object.K8sObject.GroupVersionKind.Kind + ": " + .Reports[2].Diagnostic.Message')
   count=$(get_value_from "${lines[0]}" '.Reports | length')
 
-  [[ "${message1}" == "Deployment: container \"missing-field\" does not explicitly set allowPrivilegeEscalation to false." ]]
-  [[ "${message2}" == "Deployment: container \"no-security-context\" does not explicitly set allowPrivilegeEscalation to false." ]]
-  [[ "${message3}" == "Deployment: container \"explicit-true\" is set to allow privilege escalation." ]]
+  [[ "${message1}" == "Deployment: container \"missing-field\" does not explicitly set allowPrivilegeEscalation to false" ]]
+  [[ "${message2}" == "Deployment: container \"no-security-context\" does not explicitly set allowPrivilegeEscalation to false" ]]
+  [[ "${message3}" == "Deployment: container \"explicit-true\" has AllowPrivilegeEscalation set to true." ]]
   [[ "${count}" == "3" ]]
 }
 
