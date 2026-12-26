@@ -1,0 +1,168 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pod-level-pass
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pod-level-pass
+  template:
+    metadata:
+      labels:
+        app: pod-level-pass
+    spec:
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        
+          image: nginx:1.25
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: container-level-pass
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: container-level-pass
+  template:
+    metadata:
+      labels:
+        app: container-level-pass
+    spec:
+      containers:
+        - name: main
+          image: nginx:1.25
+          securityContext:
+            seccompProfile:
+              type: Localhost
+              localhostProfile: profiles/audit.json
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: missing-fail
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: missing-fail
+  template:
+    metadata:
+      labels:
+        app: missing-fail
+    spec:
+      containers:
+        - name: missing
+          image: nginx:1.25
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: unconfined-fail
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: unconfined-fail
+  template:
+    metadata:
+      labels:
+        app: unconfined-fail
+    spec:
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: unconfined
+          image: nginx:1.25
+          securityContext:
+            seccompProfile:
+              type: Unconfined
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
