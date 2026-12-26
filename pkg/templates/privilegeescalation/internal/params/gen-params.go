@@ -33,3 +33,11 @@ func ParseAndValidate(m map[string]interface{}) (*Params, error) {
 	}
 	return &p, nil
 }
+
+
+
+
+
+
+
+
