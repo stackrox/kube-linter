@@ -370,7 +370,7 @@ minReplicas: 3
 
 **Remediation**: Set allowPrivilegeEscalation to false in the container securityContext.
 
-**Template**: [privilege-escalation](templates.md#privilege-escalation)
+**Template**:[privilege-escalation-container](templates.md#privilege-escalation-container)
 
 **Parameters**:
 
@@ -530,7 +530,7 @@ acceptedPriorityClassNames:
 
 **Remediation**: Ensure containers do not allow privilege escalation by setting allowPrivilegeEscalation=false, privileged=false and removing CAP_SYS_ADMIN capability. See https://kubernetes.io/docs/tasks/configure-pod-container/security-context/ for more details.
 
-**Template**: [privilege-escalation-container](templates.md#privilege-escalation-on-containers)
+**Template**:[privilege-escalation-container](templates.md#privilege-escalation-on-containers)
 ## privileged-container
 
 **Enabled by default**: Yes
