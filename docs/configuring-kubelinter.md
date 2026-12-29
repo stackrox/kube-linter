@@ -96,8 +96,10 @@ example,
 
 > Equivalent CLI flags are `--include` and `--exclude` respectively
 
-> [!TIP] > `exclude` always takes precedence, if you include and exclude the same check,
-> KubeLinter always skips the check.
+> [!TIP] > `exclude` takes precedence over `include` in the config file: if you include
+> and exclude the same check there, KubeLinter skips the check. The one exception is
+> `--include` on the command line, which re-enables a check excluded in the config
+> file (unless `--exclude` is also given on the command line).
 
 ## Ignoring violations for specific cases
 
