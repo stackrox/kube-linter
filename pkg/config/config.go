@@ -23,7 +23,8 @@ type ChecksConfig struct {
 	// +flagName=exclude
 	Exclude []string `json:"exclude"`
 	// Include is a list of check names to include. If a check is in both Include and Exclude,
-	// Exclude wins.
+	// Exclude wins, unless Include was given on the command line and Exclude
+	// only comes from the config file: then the CLI include re-enables the check.
 	// +flagName=include
 	Include []string `json:"include"`
 	// IgnorePaths is a list of path to ignore from applying checks
