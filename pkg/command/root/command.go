@@ -4,9 +4,9 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/fatih/color"
 	"github.com/spf13/cobra"
 	"golang.stackrox.io/kube-linter/pkg/command/checks"
+	"golang.stackrox.io/kube-linter/pkg/command/common"
 	"golang.stackrox.io/kube-linter/pkg/command/lint"
 	"golang.stackrox.io/kube-linter/pkg/command/templates"
 	"golang.stackrox.io/kube-linter/pkg/command/version"
@@ -25,7 +25,8 @@ func Command() *cobra.Command {
 		PersistentPreRun: func(cmd *cobra.Command, _ []string) {
 			// Only forcefully set colorful output if the flag has been set.
 			if cmd.Flags().Changed(colorFlag) {
-				color.NoColor = false
+				withColor, _ := cmd.Flags().GetBool(colorFlag)
+				common.ForceColor(withColor)
 			}
 		},
 	}

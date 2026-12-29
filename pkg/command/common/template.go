@@ -46,6 +46,22 @@ var (
 	}
 )
 
+// ForceColor unconditionally enables or disables color output for the template
+// color instances, overriding the automatic terminal and NO_COLOR detection.
+func ForceColor(enabled bool) {
+	if enabled {
+		color.NoColor = false
+		colorRed.EnableColor()
+		colorYellow.EnableColor()
+		colorBold.EnableColor()
+	} else {
+		color.NoColor = true
+		colorRed.DisableColor()
+		colorYellow.DisableColor()
+		colorBold.DisableColor()
+	}
+}
+
 // MustInstantiateMarkdownTemplate instantiates the given go template with a common list of markdown functions.
 // It panics if there is an error.
 func MustInstantiateMarkdownTemplate(templateStr string, customFuncMap template.FuncMap) *template.Template {

@@ -9,6 +9,23 @@ import (
 	"golang.stackrox.io/kube-linter/pkg/command/common"
 )
 
+func TestForceColor(t *testing.T) {
+	tpl := common.MustInstantiatePlainTemplate("{{ red \"r\" }} {{ yellow \"y\" }} {{ bold \"b\" }}", nil)
+
+	// ForceColor(true) must enable color output even if the color instances were
+	// constructed with NO_COLOR set, which fatih/color pins at construction time.
+	common.ForceColor(true)
+	var b bytes.Buffer
+	require.NoError(t, tpl.Execute(&b, ""))
+	assert.Equal(t, "\x1b[31mr\x1b[0m \x1b[33my\x1b[0m \x1b[1mb\x1b[22m", b.String())
+
+	// ForceColor(false) must disable color output unconditionally.
+	common.ForceColor(false)
+	b.Reset()
+	require.NoError(t, tpl.Execute(&b, ""))
+	assert.Equal(t, "r y b", b.String())
+}
+
 func TestMarkdownFunctions(t *testing.T) {
 	templateTests := []struct {
 		name string
