@@ -50,3 +50,22 @@ func TestIgnorePaths(t *testing.T) {
 		}
 	}
 }
+
+func TestRemoveCLIIncludedFromExclude(t *testing.T) {
+	cfg := &config.Config{}
+	cfg.Checks.Exclude = []string{"latest-tag", "unset-cpu-requirements"}
+	cfg.Checks.Include = []string{"latest-tag"}
+
+	RemoveCLIIncludedFromExclude(cfg, cfg.Checks.Include)
+
+	assert.Equal(t, []string{"unset-cpu-requirements"}, cfg.Checks.Exclude)
+}
+
+func TestRemoveCLIIncludedFromExcludeNoInclude(t *testing.T) {
+	cfg := &config.Config{}
+	cfg.Checks.Exclude = []string{"latest-tag"}
+
+	RemoveCLIIncludedFromExclude(cfg, nil)
+
+	assert.Equal(t, []string{"latest-tag"}, cfg.Checks.Exclude)
+}
