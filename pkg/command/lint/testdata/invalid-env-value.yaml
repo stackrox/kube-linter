@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-env
+spec:
+  selector:
+    matchLabels:
+      app: bad-env
+  template:
+    metadata:
+      labels:
+        app: bad-env
+    spec:
+      containers:
+        - name: app
+          image: busybox:stable
+          env:
+            - name: FEATURE_ENABLED
+              value: true
