@@ -21,6 +21,26 @@ func LoadCustomChecksInto(cfg *config.Config, checkRegistry checkregistry.CheckR
 	return errorList.ToError()
 }
 
+// RemoveCLIIncludedFromExclude drops checks named by the --include flag from
+// the config file's exclude list, so an explicit CLI include re-enables a
+// check the config file excluded (for example in CI, reusing the same config
+// developers use locally). Callers must only pass the flag values when
+// --include was set on the command line and --exclude was not: an explicit
+// CLI exclude still wins over a CLI include.
+func RemoveCLIIncludedFromExclude(cfg *config.Config, cliInclude []string) {
+	if len(cliInclude) == 0 || len(cfg.Checks.Exclude) == 0 {
+		return
+	}
+	included := set.NewStringSet(cliInclude...)
+	kept := cfg.Checks.Exclude[:0]
+	for _, check := range cfg.Checks.Exclude {
+		if !included.Contains(check) {
+			kept = append(kept, check)
+		}
+	}
+	cfg.Checks.Exclude = kept
+}
+
 // GetEnabledChecksAndValidate get the list of enabled checks based on the given config,
 // and validates that they exist in the given checkRegistry.
 func GetEnabledChecksAndValidate(cfg *config.Config, checkRegistry checkregistry.CheckRegistry) ([]string, error) {

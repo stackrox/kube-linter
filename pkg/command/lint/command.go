@@ -85,6 +85,12 @@ func Command() *cobra.Command {
 				return fmt.Errorf("failed to load config: %w", err)
 			}
 
+			// A check explicitly included on the command line is
+			// re-enabled even if the config file excludes it, unless
+			// --exclude was also given on the command line.
+			if cmd.Flags().Changed("include") && !cmd.Flags().Changed("exclude") {
+				configresolver.RemoveCLIIncludedFromExclude(&cfg, cfg.Checks.Include)
+			}
 			if err := configresolver.LoadCustomChecksInto(&cfg, checkRegistry); err != nil {
 				return err
 			}
