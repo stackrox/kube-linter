@@ -111,7 +111,7 @@ func TestCommand_FailOnInvalidResourceSummary(t *testing.T) {
 			if err := cmd.Execute(); err == nil {
 				t.Fatalf("expected lint to fail, got no error")
 			}
-			data, err := os.ReadFile(out)
+			data, err := os.ReadFile(filepath.Clean(out))
 			if err != nil {
 				t.Fatalf("reading JSON output: %v", err)
 			}
