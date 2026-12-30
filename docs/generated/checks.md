@@ -551,6 +551,15 @@ acceptedPriorityClassNames:
 **Remediation**: Check which ports you've exposed and ensure they match what you have specified in the readiness probe.
 
 **Template**: [readiness-port](templates.md#readiness-port-not-exposed)
+## require-seccomp-profile
+
+**Enabled by default**: No
+
+**Description**: Indicates when containers do not set a seccomp profile of RuntimeDefault or Localhost. Without a seccomp profile, containers can make unrestricted system calls to the host kernel.
+
+**Remediation**: Set seccompProfile.type to RuntimeDefault (or Localhost with a custom profile) in the pod or container securityContext.
+
+**Template**: [seccomp-profile](templates.md#seccomp-profile)
 ## required-annotation-email
 
 **Enabled by default**: No

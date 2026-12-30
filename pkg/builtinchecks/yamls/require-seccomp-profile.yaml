@@ -1,0 +1,10 @@
+name: require-seccomp-profile
+description: Indicates when containers do not set a seccomp profile of RuntimeDefault or Localhost. Without a seccomp profile, containers can make unrestricted system calls to the host kernel.
+remediation: Set seccompProfile.type to RuntimeDefault (or Localhost with a custom profile) in the pod or container securityContext.
+template: seccomp-profile
+params: {}
+
+
+
+
+
