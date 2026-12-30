@@ -21,3 +21,15 @@ func TestCommand(t *testing.T) {
 	require.NoError(t, err)
 	assert.False(t, color.NoColor)
 }
+
+func TestCommandWithColorFlagDisabled(t *testing.T) {
+	c := Command()
+	c.SetOut(io.Discard)
+	c.SetArgs([]string{
+		"version",
+		fmt.Sprintf("--%s=false", colorFlag),
+	})
+	err := c.Execute()
+	require.NoError(t, err)
+	assert.True(t, color.NoColor)
+}
