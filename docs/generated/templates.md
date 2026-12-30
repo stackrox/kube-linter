@@ -892,6 +892,15 @@ KubeLinter supports the following templates:
   type: string
 ```
 
+## Resource Requests Exceed Limits
+
+**Key**: `resource-requests-exceed-limits`
+
+**Description**: Flag containers with resource requests greater than their corresponding limits.
+
+**Supported Objects**: DeploymentLike
+
+
 ## Restart policy
 
 **Key**: `restart-policy`

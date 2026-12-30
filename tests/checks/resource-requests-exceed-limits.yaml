@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: invalid-requests
+spec:
+  selector:
+    matchLabels:
+      app: example
+  template:
+    metadata:
+      labels:
+        app: example
+    spec:
+      initContainers:
+        - name: init
+          image: busybox:1.37
+          resources:
+            requests:
+              cpu: "2"
+            limits:
+              cpu: 500m
+      containers:
+        - name: app
+          image: busybox:1.37
+          resources:
+            requests:
+              memory: 1Gi
+            limits:
+              memory: 512Mi
+        - name: equal
+          image: busybox:1.37
+          resources:
+            requests:
+              cpu: 1000m
+              memory: 1024Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+        - name: no-limit
+          image: busybox:1.37
+          resources:
+            requests:
+              cpu: "1"

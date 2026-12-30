@@ -902,6 +902,20 @@ get_value_from() {
   [[ "${count}" == "2" ]]
 }
 
+@test "resource-requests-exceed-limits" {
+  tmp="tests/checks/resource-requests-exceed-limits.yaml"
+  cmd="${KUBE_LINTER_BIN} lint --include resource-requests-exceed-limits --do-not-auto-add-defaults --format json ${tmp}"
+  run ${cmd}
+
+  print_info "${status}" "${output}" "${cmd}" "${tmp}"
+  [ "$status" -eq 1 ]
+
+  count=$(get_value_from "${lines[0]}" '.Reports | length')
+  messages=$(get_value_from "${lines[0]}" '[.Reports[].Diagnostic.Message] | sort | join("\n")')
+  [[ "${count}" == "2" ]]
+  [[ "${messages}" == $'container "app" has memory request 1Gi greater than its limit 512Mi\ncontainer "init" has cpu request 2 greater than its limit 500m' ]]
+}
+
 @test "restart-policy" {
   tmp="tests/checks/restart-policy.yaml"
   cmd="${KUBE_LINTER_BIN} lint --include restart-policy --do-not-auto-add-defaults --format json ${tmp}"
