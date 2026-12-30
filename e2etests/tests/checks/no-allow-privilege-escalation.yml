@@ -1,0 +1,77 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: explicit-false
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: explicit-false
+  template:
+    metadata:
+      labels:
+        app: explicit-false
+    spec:
+      containers:
+        - name: explicit-false
+          image: nginx:1.25
+          securityContext:
+            allowPrivilegeEscalation: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: missing-field
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: missing-field
+  template:
+    metadata:
+      labels:
+        app: missing-field
+    spec:
+      containers:
+        - name: missing-field
+          image: nginx:1.25
+          securityContext:
+            runAsNonRoot: true
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: no-security-context
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: no-security-context
+  template:
+    metadata:
+      labels:
+        app: no-security-context
+    spec:
+      containers:
+        - name: no-security-context
+          image: nginx:1.25
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: explicit-true
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: explicit-true
+  template:
+    metadata:
+      labels:
+        app: explicit-true
+    spec:
+      containers:
+        - name: explicit-true
+          image: nginx:1.25
+          securityContext:
+            allowPrivilegeEscalation: true
