@@ -2,6 +2,7 @@ package privilegeescalation
 
 import (
 	"fmt"
+	"strings"
 
 	"golang.stackrox.io/kube-linter/pkg/check"
 	"golang.stackrox.io/kube-linter/pkg/config"
@@ -14,13 +15,15 @@ import (
 )
 
 const (
+	templateKey        = "privilege-escalation-container"
 	sysAdminCapability = "SYS_ADMIN"
+	allCapabilities    = "ALL"
 )
 
 func init() {
 	templates.Register(check.Template{
 		HumanName:   "Privilege Escalation on Containers",
-		Key:         "privilege-escalation-container",
+		Key:         templateKey,
 		Description: "Flag containers of allowing privilege escalation",
 		SupportedObjectKinds: config.ObjectKindsDesc{
 			ObjectKinds: []string{objectkinds.DeploymentLike},
@@ -40,9 +43,14 @@ func init() {
 					return []diagnostic.Diagnostic{{Message: fmt.Sprintf("container %q is Privileged hence allows privilege escalation.", container.Name)}}
 				}
 				if securityContext.Capabilities != nil {
+					// Container runtimes match capability names case-insensitively,
+					// and "ALL" adds every capability, SYS_ADMIN included.
 					for _, capability := range securityContext.Capabilities.Add {
-						if capability == sysAdminCapability {
+						if strings.EqualFold(string(capability), sysAdminCapability) {
 							return []diagnostic.Diagnostic{{Message: fmt.Sprintf("container %q has SYS_ADMIN capability hence allows privilege escalation.", container.Name)}}
+						}
+						if strings.EqualFold(string(capability), allCapabilities) {
+							return []diagnostic.Diagnostic{{Message: fmt.Sprintf("container %q adds ALL capabilities, including SYS_ADMIN, hence allows privilege escalation.", container.Name)}}
 						}
 					}
 				}
