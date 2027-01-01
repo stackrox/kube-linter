@@ -140,3 +140,35 @@ func (s *DanglingHpaSuite) TestHpaPassesWhenDeploymentIsPresent() {
 		})
 	}
 }
+
+func (s *DanglingHpaSuite) TestHpaMatchesTargetInSameNamespace() {
+	const (
+		sameNamespaceHpa  = "hpa-with-local-deployment"
+		otherNamespaceHpa = "hpa-with-remote-deployment"
+	)
+	s.ctx.AddMockDeployment(s.T(), targetName)
+	s.ctx.ModifyDeployment(s.T(), targetName, func(deployment *appsV1.Deployment) {
+		deployment.Namespace = "team-a"
+		deployment.TypeMeta = metaV1.TypeMeta{Kind: targetKind, APIVersion: targetAPIVersion}
+	})
+
+	s.addHpaWithTarget(sameNamespaceHpa, target, "v2")
+	s.ctx.ModifyHorizontalPodAutoscalerV2(s.T(), sameNamespaceHpa, func(hpa *autoscalingV2.HorizontalPodAutoscaler) {
+		hpa.Namespace = "team-a"
+	})
+	s.addHpaWithTarget(otherNamespaceHpa, target, "v2")
+	s.ctx.ModifyHorizontalPodAutoscalerV2(s.T(), otherNamespaceHpa, func(hpa *autoscalingV2.HorizontalPodAutoscaler) {
+		hpa.Namespace = "team-b"
+	})
+
+	s.Validate(s.ctx, []templates.TestCase{
+		{
+			Param: params.Params{},
+			Diagnostics: map[string][]diagnostic.Diagnostic{
+				otherNamespaceHpa: {
+					{Message: "no resources found matching HorizontalPodAutoscaler scaleTargetRef ({Deployment deployment-1 apps/v1})"},
+				},
+			},
+		},
+	})
+}
