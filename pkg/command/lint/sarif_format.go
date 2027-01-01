@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -220,7 +221,7 @@ func getArtifactURI(cwd, path string) string {
 
 	relative, err := filepath.Rel(cwd, absolute)
 	if err == nil {
-		return relative
+		return (&url.URL{Path: filepath.ToSlash(relative)}).String()
 	}
 
 	return "file://" + absolute

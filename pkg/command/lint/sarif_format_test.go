@@ -3,6 +3,7 @@ package lint
 import (
 	"bytes"
 	"encoding/json"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -73,6 +74,34 @@ func firstSarResult(t *testing.T, result run.Result) map[string]interface{} {
 	result0, ok := results[0].(map[string]interface{})
 	require.True(t, ok, "expected result object in SARIF output")
 	return result0
+}
+
+func TestFormatSarif_ArtifactURI(t *testing.T) {
+	tests := []struct {
+		path string
+		want string
+	}{
+		{path: "manifests/pod.yaml", want: "manifests/pod.yaml"},
+		{path: "../my charts/pod #1? 100%.yaml", want: "../my%20charts/pod%20%231%3F%20100%25.yaml"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.path, func(t *testing.T) {
+			result := testRunResult(diagnostic.Diagnostic{Message: "test diagnostic"})
+			result.Reports[0].Object.Metadata.FilePath = filepath.FromSlash(tt.path)
+
+			sarifResult := firstSarResult(t, result)
+			locations, ok := sarifResult["locations"].([]interface{})
+			require.True(t, ok)
+			require.Len(t, locations, 1)
+			location, ok := locations[0].(map[string]interface{})
+			require.True(t, ok)
+			physicalLocation, ok := location["physicalLocation"].(map[string]interface{})
+			require.True(t, ok)
+			artifact, ok := physicalLocation["artifactLocation"].(map[string]interface{})
+			require.True(t, ok)
+			assert.Equal(t, tt.want, artifact["uri"])
+		})
+	}
 }
 
 // TestFormatSarif_SeverityMapping verifies that Diagnostic.Severity is mapped
